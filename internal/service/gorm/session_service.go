@@ -4,8 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/go-redis/redis/v8"
-	"gorm.io/gorm"
 	"kama_chat_server/internal/dao"
 	"kama_chat_server/internal/dto/request"
 	"kama_chat_server/internal/dto/respond"
@@ -18,6 +16,9 @@ import (
 	"kama_chat_server/pkg/util/random"
 	"kama_chat_server/pkg/zlog"
 	"time"
+
+	"github.com/go-redis/redis/v8"
+	"gorm.io/gorm"
 )
 
 type sessionService struct {
@@ -36,8 +37,7 @@ func (s *sessionService) CreateSession(req request.CreateSessionRequest) (string
 	session.Uuid = fmt.Sprintf("S%s", random.GetNowAndLenRandomString(11))
 	session.SendId = req.SendId
 	session.ReceiveId = req.ReceiveId
-	session.CreatedAt = time.Now()
-	if req.ReceiveId[0] == 'U' {
+	if req.ReceiveId[0] == 'U' || req.ReceiveId[0] == 'u' {
 		var receiveUser model.UserInfo
 		if res := dao.GormDB.Where("uuid = ?", req.ReceiveId).First(&receiveUser); res.Error != nil {
 			zlog.Error(res.Error.Error())
@@ -79,7 +79,7 @@ func (s *sessionService) CreateSession(req request.CreateSessionRequest) (string
 }
 
 // CheckOpenSessionAllowed 检查是否允许发起会话
-func (s *sessionService) CheckOpenSessionAllowed(sendId, receiveId string) (string, bool, int) {
+func (s *sessionService) CheckOpenSessionAllowed(sendId string, receiveId string) (string, bool, int) {
 	var contact model.UserContact
 	if res := dao.GormDB.Where("user_id = ? and contact_id = ?", sendId, receiveId).First(&contact); res.Error != nil {
 		zlog.Error(res.Error.Error())
@@ -90,7 +90,7 @@ func (s *sessionService) CheckOpenSessionAllowed(sendId, receiveId string) (stri
 	} else if contact.Status == contact_status_enum.BLACK {
 		return "已拉黑对方，先解除拉黑状态才能发起会话", false, -2
 	}
-	if receiveId[0] == 'U' {
+	if receiveId[0] == 'U' || receiveId[0] == 'u' {
 		var user model.UserInfo
 		if res := dao.GormDB.Where("uuid = ?", receiveId).First(&user); res.Error != nil {
 			zlog.Error(res.Error.Error())

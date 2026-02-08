@@ -486,11 +486,11 @@
                             <template #dropdown>
                               <el-dropdown-menu>
                                 <el-dropdown-item
-                                  @click="handleAgree(addGroup.contact_id)"
+                                  @click="handleAgreeJoinGroup(addGroup)"
                                   >同意</el-dropdown-item
                                 >
                                 <el-dropdown-item
-                                  @click="handleReject(addGroup.contact_id)"
+                                  @click="handleRejectJoinGroup(addGroup)"
                                 >
                                   拒绝
                                 </el-dropdown-item>
@@ -556,6 +556,34 @@
                   <div
                     v-if="
                       messageItem.send_id != userInfo.uuid &&
+                      messageItem.type == 1
+                    "
+                    class="left-message"
+                  >
+                    <div class="left-message-left">
+                      <el-image
+                        :src="messageItem.send_avatar"
+                        style="width: 40px; height: 40px; margin: 10px 10px 0 10px;"
+                      ></el-image>
+                    </div>
+                    <div class="left-message-right">
+                      <div class="left-message-right-top">
+                        <div class="left-message-contactname">{{ messageItem.send_name }}</div>
+                        <div class="left-message-time">{{ messageItem.created_at }}</div>
+                      </div>
+                      <div class="left-message-content" style="cursor: pointer; display: flex; align-items: center;" @click="downloadFile(messageItem.url)">
+                         <!-- 语音播放 UI (简化版) -->
+                         <svg viewBox="0 0 1024 1024" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+                             <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-86.2 602.4V357.6c0-12.8 14.2-20.4 24.8-13.2l209.2 152.4c9.4 6.8 9.4 20.8 0 27.6L450.6 679.6c-10.6 7.2-24.8-0.4-24.8-13.2z" fill="#333"></path>
+                         </svg>
+                         <span style="margin-left: 5px;">{{ messageItem.content }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    v-if="
+                      messageItem.send_id != userInfo.uuid &&
                       messageItem.type == 2
                     "
                     class="left-message"
@@ -601,7 +629,7 @@
                               margin-top: 20px;
                             "
                             size="small"
-                            @click="downloadFile(messageItem.file_name)"
+                            @click="downloadFile(messageItem.url)"
                           >
                             下载
                           </el-button>
@@ -646,11 +674,45 @@
                           </div>
                           <div class="right-message-time">
                             {{ messageItem.created_at }}
+                            <span v-if="messageItem.is_read" style="color: #409EFF; margin-left: 5px; font-size: 10px;">已读</span>
+                            <span v-else style="color: #909399; margin-left: 5px; font-size: 10px;">未读</span>
                           </div>
                         </div>
                         <div style="display: flex; flex-direction: row-reverse">
                           <div class="right-message-content">
                             {{ messageItem.content }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      v-if="
+                        messageItem.send_id == userInfo.uuid &&
+                        messageItem.type == 1
+                      "
+                      class="right-message"
+                    >
+                      <div class="right-message-right">
+                        <el-image
+                          :src="userInfo.avatar"
+                          style="width: 40px; height: 40px; margin: 10px 10px 0 10px;"
+                        ></el-image>
+                      </div>
+                      <div class="right-message-left">
+                        <div class="right-message-left-top">
+                          <div class="right-message-contactname">{{ userInfo.nickname }}</div>
+                          <div class="right-message-time">
+                              {{ messageItem.created_at }}
+                              <span v-if="messageItem.is_read" style="color: #409EFF; margin-left: 5px; font-size: 10px;">已读</span>
+                              <span v-else style="color: #909399; margin-left: 5px; font-size: 10px;">未读</span>
+                          </div>
+                        </div>
+                        <div style="display: flex; flex-direction: row-reverse">
+                          <div class="right-message-content" style="cursor: pointer; display: flex; align-items: center;" @click="downloadFile(messageItem.url)">
+                             <span style="margin-right: 5px;">{{ messageItem.content }}</span>
+                             <svg viewBox="0 0 1024 1024" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+                                 <path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64zm-86.2 602.4V357.6c0-12.8 14.2-20.4 24.8-13.2l209.2 152.4c9.4 6.8 9.4 20.8 0 27.6L450.6 679.6c-10.6 7.2-24.8-0.4-24.8-13.2z" fill="#333"></path>
+                             </svg>
                           </div>
                         </div>
                       </div>
@@ -683,6 +745,8 @@
                           </div>
                           <div class="right-message-time">
                             {{ messageItem.created_at }}
+                            <span v-if="messageItem.is_read" style="color: #409EFF; margin-left: 5px; font-size: 10px;">已读</span>
+                            <span v-else style="color: #909399; margin-left: 5px; font-size: 10px;">未读</span>
                           </div>
                         </div>
                         <div style="display: flex; flex-direction: row-reverse">
@@ -718,9 +782,6 @@
                 >
                   <button
                     class="image-button"
-                    @click="
-                      downloadFile(backendUrl + '/static/avatars', '头像.jpg')
-                    "
                   >
                     <svg
                       t="1733502796507"
@@ -785,6 +846,37 @@
                         ></path>
                       </svg>
                     </el-upload>
+                  </button>
+                </el-tooltip>
+
+                <el-tooltip
+                  effect="customized"
+                  content="语音消息"
+                  placement="top"
+                  hide-after="0"
+                  enterable="false"
+                >
+                  <button class="image-button" @click="handleVoiceClick">
+                     <!-- 录音中显示红色图标 -->
+                    <svg v-if="isRecording"
+                      viewBox="0 0 1024 1024"
+                      width="128"
+                      height="128"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                       <path d="M512 832c-176.448 0-320-143.552-320-320v-64c0-17.664 14.336-32 32-32s32 14.336 32 32v64c0 141.376 114.624 256 256 256s256-114.624 256-256v-64c0-17.664 14.336-32 32-32s32 14.336 32 32v64c0 176.448-143.552 320-320 320z" fill="#F56C6C"></path>
+                       <path d="M512 640c-88.384 0-160-71.616-160-160v-256c0-88.384 71.616-160 160-160s160 71.616 160 160v256c0 88.384-71.616 160-160 160z" fill="#F56C6C"></path>
+                    </svg>
+                    <!-- 未录音显示默认图标 -->
+                    <svg v-else
+                      viewBox="0 0 1024 1024"
+                      width="128"
+                      height="128"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                       <path d="M512 832c-176.448 0-320-143.552-320-320v-64c0-17.664 14.336-32 32-32s32 14.336 32 32v64c0 141.376 114.624 256 256 256s256-114.624 256-256v-64c0-17.664 14.336-32 32-32s32 14.336 32 32v64c0 176.448-143.552 320-320 320z" fill="#2c2c2c"></path>
+                       <path d="M512 640c-88.384 0-160-71.616-160-160v-256c0-88.384 71.616-160 160-160s160 71.616 160 160v256c0 88.384-71.616 160-160 160zM512 128c-52.928 0-96 43.072-96 96v256c0 52.928 43.072 96 96 96s96-43.072 96-96v-256c0-52.928-43.072-96-96-96z" fill="#2c2c2c"></path>
+                    </svg>
                   </button>
                 </el-tooltip>
 
@@ -961,10 +1053,16 @@ export default {
   setup() {
     const router = useRouter();
     const store = useStore();
+    const userInfo = store.state.userInfo; // Extract userInfo
+    const scrollbarRef = ref(null); // Define scrollbarRef
+    const innerRef = ref(null); // Define innerRef
+    const uploadRef = ref(null);
+    const uploadAvatarRef = ref(null);
+    
     const data = reactive({
       chatMessage: "",
       chatName: "",
-      userInfo: store.state.userInfo,
+      userInfo: userInfo,
       contactSearch: "",
       createGroupReq: {
         owner_id: "",
@@ -1015,13 +1113,9 @@ export default {
       groupSessionList: [],
       sessionId: "",
       messageList: [],
-      innerRef: ref < HTMLDivElement > null,
-      scrollbarRef: null,
       addGroupList: [],
-      uploadRef: null,
       uploadPath: store.state.backendUrl + "/message/uploadFile",
       fileList: [],
-      uploadAvatarRef: null,
       uploadAvatarPath: store.state.backendUrl + "/message/uploadAvatar",
       avatarList: [],
       backendUrl: store.state.backendUrl,
@@ -1046,26 +1140,63 @@ export default {
       curContactList: [],
       ableToReceiveOrRejectCall: false,
       ableToStartCall: true,
+      // 语音相关
+      isRecording: false,
+      mediaRecorder: null,
+      audioChunks: [],
+      startTime: 0,
     });
     //这是/chat/:id 的id改变时会调用
     onBeforeRouteUpdate(async (to, from, next) => {
       await getChatContactInfo(to.params.id);
       await getSessionId(router.currentRoute.value.params.id);
-      if (data.contactInfo.contact_id[0] == "U") {
+      if (data.contactInfo.contact_id[0] == "U" || data.contactInfo.contact_id[0] == "u") {
         await getMessageList();
       } else {
         await getGroupMessageList();
       }
+      if (data.contactInfo.contact_id[0] == "U") {
+        await handleMarkRead();
+      }
       console.log(data.sessionId);
       store.state.socket.onmessage = (jsonMessage) => {
         const message = JSON.parse(jsonMessage.data);
+        // Read Receipt
+        if (message.type == 4) {
+          if (data.contactInfo.contact_id == message.user_id) {
+             console.log("Received Read Receipt:", message);
+             // 优先使用后端传回的 read_at 时间戳
+             if (message.read_at && message.read_at > data.friendReadAt) {
+                 console.log("Updating friendReadAt from server timestamp:", message.read_at);
+                 data.friendReadAt = message.read_at;
+             } else {
+                 // 兜底逻辑：如果后端没传时间戳（旧版本兼容），尝试本地查找
+                 const msg = data.messageList.find(m => m.uuid == message.read_up_to);
+                 if (msg) {
+                     // msg.created_ts is Micro (if available), or parse string
+                     let t = 0;
+                     if (msg.created_ts) {
+                         t = msg.created_ts;
+                     } else {
+                         t = new Date(msg.created_at).getTime() * 1000;
+                     }
+                     console.log("Updating friendReadAt from local msg:", t);
+                     if (t > data.friendReadAt) {
+                         data.friendReadAt = t;
+                     }
+                 }
+             }
+          }
+          return;
+        }
+
         if (message.type != 3) {
           if (
             // 群聊过来的消息，且当前会话是该群聊
-            (message.receive_id[0] == "G" &&
+            ((message.receive_id[0] == "G" || message.receive_id[0] == "g") &&
               message.receive_id == data.contactInfo.contact_id) ||
             // 其他用户过来的消息，且当前会话是该用户
-            (message.receive_id[0] == "U" &&
+            ((message.receive_id[0] == "U" || message.receive_id[0] == "u") &&
               message.receive_id == data.userInfo.uuid) ||
             // 自己发送的消息
             message.send_id == data.userInfo.uuid
@@ -1076,6 +1207,10 @@ export default {
             }
             data.messageList.push(message);
             scrollToBottom();
+            // Mark read if from current contact
+            if (message.send_id == data.contactInfo.contact_id) {
+                handleMarkRead();
+            }
           }
           // 其他接受的消息都不显示在messageList中，而是通过切换页面或刷新页面getMessageList来获取
         } else {
@@ -1108,7 +1243,7 @@ export default {
             } else if (messageAVdata.type === "receive_call") {
               createOffer();
             } else if (messageAVdata.type === "reject_call") {
-              endCall();
+              receiveRejectCall();
             } else if (messageAVdata.type === "sdp") {
               if (messageAVdata.messageData.sdp.type === "offer") {
                 handleOfferSdp(messageAVdata.messageData.sdp);
@@ -1144,12 +1279,28 @@ export default {
         console.log(data.contactInfo);
         if (data.contactInfo.contact_id[0] == "U") {
           await getMessageList();
+          await handleMarkRead(); // Mark read when entering chat
         } else {
           await getGroupMessageList();
         }
         console.log(data.sessionId);
         store.state.socket.onmessage = (jsonMessage) => {
           const message = JSON.parse(jsonMessage.data);
+          // Read Receipt
+          if (message.type == 4) {
+            if (data.contactInfo.contact_id == message.user_id) {
+               const idx = data.messageList.findIndex(m => m.uuid == message.read_up_to);
+               if (idx !== -1) {
+                   for (let i = 0; i <= idx; i++) {
+                       if (data.messageList[i].send_id == data.userInfo.uuid) {
+                           data.messageList[i].is_read = true;
+                       }
+                   }
+               }
+            }
+            return;
+          }
+
           if (message.type != 3) {
             if (
               // 群聊过来的消息，且当前会话是该群聊
@@ -1167,6 +1318,10 @@ export default {
               }
               data.messageList.push(message);
               scrollToBottom();
+              // Mark read if from current contact
+              if (message.send_id == data.contactInfo.contact_id) {
+                  handleMarkRead();
+              }
             }
             // 其他接受的消息都不显示在messageList中，而是通过切换页面或刷新页面getMessageList来获取
           } else {
@@ -1197,7 +1352,7 @@ export default {
                 data.ableToReceiveOrRejectCall = true;
                 data.ableToStartCall = false;
               } else if (messageAVdata.type === "reject_call") {
-                endCall();
+                receiveRejectCall();
               } else if (messageAVdata.type === "receive_call") {
                 console.log("接收到receive_call消息", data.userInfo.nickname);
                 createOffer();
@@ -1326,6 +1481,46 @@ export default {
       } catch (error) {
         console.log(error);
       }
+    };
+
+    const handleAgreeJoinGroup = async (row) => {
+        try {
+            const req = {
+                id: row.id,
+                contact_id: row.contact_id,
+                group_id: row.group_id,
+                status: 1 // 1 for agree
+            };
+            const rsp = await axios.post(store.state.backendUrl + "/contact/dealAddGroup", req);
+            if (rsp.data.code === 200) {
+                ElMessage.success("已同意");
+                handleAddGroupList(); // refresh list
+            } else {
+                ElMessage.error(rsp.data.message);
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    };
+
+    const handleRejectJoinGroup = async (row) => {
+        try {
+            const req = {
+                id: row.id,
+                contact_id: row.contact_id,
+                group_id: row.group_id,
+                status: 2 // 2 for reject
+            };
+            const rsp = await axios.post(store.state.backendUrl + "/contact/dealAddGroup", req);
+            if (rsp.data.code === 200) {
+                ElMessage.success("已拒绝");
+                handleAddGroupList(); // refresh list
+            } else {
+                ElMessage.error(rsp.data.message);
+            }
+        } catch (error) {
+            console.error(error);
+        }
     };
 
     
@@ -1524,18 +1719,18 @@ export default {
       scrollToBottom();
     };
 
-    const sendFileMessage = async (fileUrl) => {
+    const sendFileMessage = async (fileUrl, fileName) => {
       const chatFileMessageRequest = {
         session_id: data.sessionId,
         type: 2,
         content: "",
-        url: fileUrl,
+        url: fileUrl, // 唯一文件名 (uuid.ext)
         send_id: data.userInfo.uuid,
         send_name: data.userInfo.nickname,
         send_avatar: data.userInfo.avatar,
         receive_id: data.contactInfo.contact_id,
         file_size: getFileSize(data.fileList[0].size),
-        file_name: data.fileList[0].name,
+        file_name: fileName, // 原始文件名 (report.docx)
         file_type: data.fileList[0].type,
       };
       console.log(chatFileMessageRequest);
@@ -1618,9 +1813,11 @@ export default {
 
     const scrollToBottom = () => {
       nextTick(() => {
-        const scrollHeight = data.innerRef.scrollHeight;
-        console.log(scrollHeight);
-        data.scrollbarRef.setScrollTop(scrollHeight);
+        if (innerRef.value && scrollbarRef.value) {
+            const scrollHeight = innerRef.value.scrollHeight;
+            console.log(scrollHeight);
+            scrollbarRef.value.setScrollTop(scrollHeight);
+        }
       });
     };
 
@@ -1724,17 +1921,138 @@ export default {
       }
     };
 
-    const handleUploadSuccess = () => {
+    const handleUploadSuccess = (response, file, fileList) => {
       ElMessage.success("文件上传成功");
+      console.log("Upload response:", response);
+      // 后端返回的数据结构: { code: 200, message: "上传成功", data: ["http://minio..."] }
+      // 如果后端使用的是 MinIO，data 里直接是完整 URL
+      let uniqueFileName = data.fileList[0].name; // 默认回退
+      if (response.code === 200 && response.data && response.data.length > 0) {
+          uniqueFileName = response.data[0];
+      }
+
+      // 原始文件名（用于展示）
+      const originalFileName = data.fileList[0].name;
+      
+      // 发送消息
+      // url: 存储的唯一文件名 (uuid.ext)
+      // file_name: 原始文件名 (report.docx)
       sendFileMessage(
-        store.state.backendUrl + "/static/files/" + data.fileList[0].name
+        uniqueFileName, 
+        originalFileName
       );
       data.fileList = [];
     };
 
-    const handleAvatarUploadSuccess = () => {
+    const handleAvatarUploadSuccess = (response) => {
       ElMessage.success("头像上传成功");
+      console.log("Avatar response:", response);
+      if (response.code === 200 && response.data) {
+          data.updateGroupInfo.avatar = response.data; // data is URL string
+          sendUpdateGroupRequest();
+      } else {
+          ElMessage.error("头像上传失败");
+      }
       data.avatarList = [];
+    };
+
+    // 语音消息逻辑
+    const handleVoiceClick = () => {
+      if (!data.isRecording) {
+        startRecording();
+      } else {
+        stopRecording();
+      }
+    };
+
+    const startRecording = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        data.mediaRecorder = new MediaRecorder(stream);
+        data.audioChunks = [];
+        data.mediaRecorder.ondataavailable = (event) => {
+          data.audioChunks.push(event.data);
+        };
+        data.mediaRecorder.onstop = handleRecordingStop;
+        data.mediaRecorder.start();
+        data.isRecording = true;
+        data.startTime = Date.now();
+        ElMessage.success("开始录音...");
+      } catch (err) {
+        console.error("无法获取麦克风权限:", err);
+        ElMessage.error("无法获取麦克风权限，请检查设置");
+      }
+    };
+
+    const stopRecording = () => {
+      if (data.mediaRecorder && data.isRecording) {
+        data.mediaRecorder.stop();
+        data.isRecording = false;
+        // 停止所有轨道以释放麦克风
+        data.mediaRecorder.stream.getTracks().forEach(track => track.stop());
+        ElMessage.success("录音结束，正在发送...");
+      }
+    };
+
+    const handleRecordingStop = async () => {
+      const audioBlob = new Blob(data.audioChunks, { type: 'audio/webm' });
+      const duration = Math.round((Date.now() - data.startTime) / 1000);
+      
+      if (duration < 1) {
+        ElMessage.warning("录音时间太短");
+        return;
+      }
+
+      // 上传语音文件
+      const formData = new FormData();
+      // 使用 .webm 后缀
+      const fileName = `voice_${Date.now()}.webm`;
+      formData.append("file", audioBlob, fileName);
+
+      try {
+        const rsp = await axios.post(data.uploadPath, formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        });
+        
+        console.log("Voice upload response:", rsp);
+        if (rsp.data.code === 200 && rsp.data.data && rsp.data.data.length > 0) {
+           const voiceUrl = rsp.data.data[0];
+           // 发送语音消息
+           sendVoiceMessage(voiceUrl, duration.toString(), audioBlob.size.toString());
+        } else {
+           ElMessage.error("语音上传失败");
+        }
+      } catch (error) {
+        console.error("语音上传异常:", error);
+        ElMessage.error("语音发送失败");
+      }
+    };
+
+    const sendVoiceMessage = (url, duration, size) => {
+       const messageRequest = {
+        session_id: data.sessionId,
+        type: 1, // 1=Voice
+        content: duration, // 时长
+        url: url,
+        send_id: data.userInfo.uuid,
+        send_name: data.userInfo.nickname,
+        send_avatar: data.userInfo.avatar,
+        receive_id: data.contactInfo.contact_id,
+        file_size: size,
+        file_name: "voice.webm",
+        file_type: "audio/webm",
+        av_data: "",
+      };
+      if (store.state.socket && store.state.socket.readyState === WebSocket.OPEN) {
+        store.state.socket.send(JSON.stringify(messageRequest));
+        // 本地立即回显移到收到回执或直接 push (取决于现有逻辑)
+        // 现有逻辑大多依赖后端回显(dispatcher.DispatchToUser(Sender))
+        // 所以这里不需要手动 push 到 messageList，等待 socket onmessage 即可。
+      } else {
+        ElMessage.error("连接已断开，无法发送消息");
+      }
     };
 
     const beforeAvatarUpload = (avatar) => {
@@ -1767,25 +2085,44 @@ export default {
       }
     };
     const downloadFile = async (fileName) => {
+      // 兼容 MinIO URL
+      if (fileName.startsWith("http")) {
+        window.open(fileName, "_blank");
+        return;
+      }
       try {
         const rsp = await axios.get(
-          store.state.backendUrl + "/static/files/" + fileName,
+          store.state.backendUrl + "/file/download",
           {
+            params: {
+              filename: fileName,
+            },
             responseType: "blob",
           }
         );
         console.log(rsp);
+        // 从响应头中获取文件名 (如果有)
+        // const contentDisposition = rsp.headers['content-disposition'];
+        // let downloadFileName = fileName;
+        // if (contentDisposition) {
+        //   const fileNameMatch = contentDisposition.match(/filename\*=UTF-8''(.+)/);
+        //   if (fileNameMatch && fileNameMatch.length === 2) {
+        //     downloadFileName = decodeURIComponent(fileNameMatch[1]);
+        //   }
+        // }
+
         const blob = new Blob([rsp.data], {
           type: rsp.headers["content-type"] || "application/octet-stream",
         });
         const link = document.createElement("a");
         link.href = window.URL.createObjectURL(blob);
-        link.download = fileName;
+        link.download = fileName; // 使用传入的文件名，或者从 header 获取
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
       } catch (error) {
         console.error(error);
+        ElMessage.error("文件下载失败，文件可能不存在");
       }
     };
     const getFileSize = (size) => {
@@ -1797,6 +2134,26 @@ export default {
         return (size / 1024 / 1024).toFixed(2) + "MB";
       } else {
         return (size / 1024 / 1024 / 1024).toFixed(2) + "GB";
+      }
+    };
+
+    const sendUpdateGroupRequest = async () => {
+      try {
+        data.updateGroupInfo.uuid = data.contactInfo.contact_id;
+        const rsp = await axios.post(
+          store.state.backendUrl + "/group/updateGroupInfo",
+          data.updateGroupInfo
+        );
+        if (rsp.data.code == 200) {
+          ElMessage.success(rsp.data.message);
+          data.isUpdateGroupInfoModalVisible = false;
+          await getChatContactInfo(router.currentRoute.value.params.id);
+        } else {
+          ElMessage.error(rsp.data.message);
+          console.log(rsp.data.message);
+        }
+      } catch (error) {
+        console.error(error);
       }
     };
 
@@ -1812,22 +2169,9 @@ export default {
           return;
         }
         if (data.avatarList.length > 0) {
-          data.updateGroupInfo.avatar =
-            "/static/avatars/" + data.avatarList[0].name;
           data.uploadAvatarRef.submit();
-        }
-        data.updateGroupInfo.uuid = data.contactInfo.contact_id;
-        const rsp = await axios.post(
-          store.state.backendUrl + "/group/updateGroupInfo",
-          data.updateGroupInfo
-        );
-        if (rsp.data.code == 200) {
-          ElMessage.success(rsp.data.message);
-          data.isUpdateGroupInfoModalVisible = false;
-          await getChatContactInfo(router.currentRoute.value.params.id);
         } else {
-          ElMessage.error(rsp.data.message);
-          console.log(rsp.data.message);
+          await sendUpdateGroupRequest();
         }
       } catch (error) {
         console.error(error);
@@ -2217,6 +2561,20 @@ export default {
       ElMessage.warning("对方已挂断");
     };
 
+    const receiveRejectCall = () => {
+      if (data.localVideo) data.localVideo.style.display = "none";
+      if (data.remoteVideo) data.remoteVideo.style.display = "none";
+      closeLocalMediaStream();
+      closeRtcPeerConnection();
+      data.remoteStream = null;
+      data.localStream = null;
+      data.localVideo = null;
+      data.remoteVideo = null;
+      data.ableToReceiveOrRejectCall = false;
+      data.ableToStartCall = true;
+      ElMessage.warning("对方已拒绝通话");
+    };
+
     const handleOfferSdp = (val) => {
       data.rtcPeerConn
         .setRemoteDescription(new RTCSessionDescription(val))
@@ -2267,20 +2625,79 @@ export default {
       data.ableToReceiveOrRejectCall = false;
     };
 
+    const isMessageRead = (msg) => {
+        if (!data.friendReadAt) return false;
+        let t = 0;
+        if (msg.created_ts) {
+            t = msg.created_ts;
+        } else {
+            // msg.created_at is "2006-01-02 15:04:05"
+            t = new Date(msg.created_at).getTime() * 1000;
+        }
+        return t <= data.friendReadAt;
+    };
+
+    const handleMarkRead = async () => {
+      if (!data.messageList || data.messageList.length == 0) return;
+      const lastMsg = data.messageList[data.messageList.length - 1];
+      try {
+        await axios.post(store.state.backendUrl + "/chat/read", {
+          session_id: data.sessionId,
+          user_id: data.userInfo.uuid,
+          last_message_uuid: lastMsg.uuid,
+        });
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
     return {
       ...toRefs(data),
       router,
-      handleCreateGroup,
+      userInfo,
+      store,
+      scrollbarRef,
+      innerRef,
+      handleToChatUser,
+      handleToChatGroup,
+      getChatContactInfo,
+      getSessionId,
       showUserContactInfoModal,
       quitUserContactInfoModal,
       showGroupContactInfoModal,
       quitGroupContactInfoModal,
+      handleCreateGroup,
+      handleShowUserSessionList,
       showAddGroupModal,
       quitAddGroupModal,
-      handleToChatUser,
-      handleToChatGroup,
-      handleShowUserSessionList,
-      handleShowGroupSessionList,
+      handleAddGroupList,
+      handleAgreeJoinGroup,
+      handleRejectJoinGroup,
+      showUpdateGroupInfoModal,
+      quitUpdateGroupInfoModal,
+      handleUpdateGroupInfo,
+      closeUpdateGroupInfoModal,
+      showRemoveGroupMemberModal,
+      quitRemoveGroupMemberModal,
+      closeRemoveGroupMemberModal,
+      handleCheckboxChange,
+      handleRemoveGroupMembers,
+      showAVContainerModal,
+      closeAVContainerModal,
+      receiveEndCall,
+      receiveRejectCall,
+      startCall,
+      uploadRef,
+      handleUploadSuccess,
+      beforeFileUpload,
+      downloadFile,
+      getFileSize,
+      handleDismissGroup,
+      uploadAvatarRef,
+      handleAvatarUploadSuccess,
+      beforeAvatarUpload,
+      rejectCall, // 确保 rejectCall 被导出
+      handleVoiceClick,
       handleHideUserSessionList,
       handleHideGroupSessionList,
       deleteSession,
@@ -2294,15 +2711,8 @@ export default {
       handleReject,
       handleAddGroupList,
       handleLeaveGroup,
-      handleDismissGroup,
-      handleUploadSuccess,
-      beforeFileUpload,
-      downloadFile,
-      getFileSize,
       showUpdateGroupInfoModal,
       quitUpdateGroupInfoModal,
-      beforeAvatarUpload,
-      handleAvatarUploadSuccess,
       handleUpdateGroupInfo,
       closeUpdateGroupInfoModal,
       showRemoveGroupMemberModal,
@@ -2319,16 +2729,13 @@ export default {
       attachMediaStreamToPeerConnection,
       createOffer,
       createAnswer,
-      startCall,
       sendEndCall,
-      receiveEndCall,
       handleOfferSdp,
       handleAnswerSdp,
       handleCandidate,
-      showAVContainerModal,
-      closeAVContainerModal,
-      rejectCall,
       endCall,
+      handleMarkRead,
+      isMessageRead,
     };
   },
 };

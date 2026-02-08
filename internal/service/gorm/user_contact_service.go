@@ -4,8 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/go-redis/redis/v8"
-	"gorm.io/gorm"
 	"kama_chat_server/internal/dao"
 	"kama_chat_server/internal/dto/request"
 	"kama_chat_server/internal/dto/respond"
@@ -21,6 +19,9 @@ import (
 	"kama_chat_server/pkg/zlog"
 	"log"
 	"time"
+
+	"github.com/go-redis/redis/v8"
+	"gorm.io/gorm"
 )
 
 type userContactService struct {
@@ -107,7 +108,7 @@ func (u *userContactService) LoadMyJoinedGroup(ownerId string) (string, []respon
 			}
 			var groupList []model.GroupInfo
 			for _, contact := range contactList {
-				if contact.ContactId[0] == 'G' {
+				if contact.ContactId[0] == 'G' || contact.ContactId[0] == 'g' {
 					// 获取群聊信息
 					var group model.GroupInfo
 					if res := dao.GormDB.First(&group, "uuid = ?", contact.ContactId); res.Error != nil {
@@ -297,7 +298,7 @@ func (u *userContactService) ApplyContact(req request.ApplyContactRequest) (stri
 			return constants.SYSTEM_ERROR, -1
 		}
 		return "申请成功", 0
-	} else if req.ContactId[0] == 'G' {
+	} else if req.ContactId[0] == 'G' || req.ContactId[0] == 'g' {
 		var group model.GroupInfo
 		if res := dao.GormDB.First(&group, "uuid = ?", req.ContactId); res.Error != nil {
 			if errors.Is(res.Error, gorm.ErrRecordNotFound) {
@@ -428,7 +429,7 @@ func (u *userContactService) PassContactApply(ownerId string, contactId string) 
 		zlog.Error(res.Error.Error())
 		return constants.SYSTEM_ERROR, -1
 	}
-	if ownerId[0] == 'U' {
+	if ownerId[0] == 'U' || ownerId[0] == 'u' {
 		var user model.UserInfo
 		if res := dao.GormDB.Where("uuid = ?", contactId).Find(&user); res.Error != nil {
 			zlog.Error(res.Error.Error())

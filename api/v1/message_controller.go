@@ -1,11 +1,12 @@
 package v1
 
 import (
-	"github.com/gin-gonic/gin"
 	"kama_chat_server/internal/dto/request"
 	"kama_chat_server/internal/service/gorm"
 	"kama_chat_server/pkg/constants"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
 // GetMessageList 获取聊天记录
@@ -38,12 +39,12 @@ func GetGroupMessageList(c *gin.Context) {
 
 // UploadAvatar 上传头像
 func UploadAvatar(c *gin.Context) {
-	message, ret := gorm.MessageService.UploadAvatar(c)
-	JsonBack(c, message, ret, nil)
+	message, url, ret := gorm.MessageService.UploadAvatar(c)
+	JsonBack(c, message, ret, url)
 }
 
-// UploadFile 上传头像
+// UploadFile 上传文件
 func UploadFile(c *gin.Context) {
-	message, ret := gorm.MessageService.UploadFile(c)
-	JsonBack(c, message, ret, nil)
+	message, data, ret := gorm.MessageService.UploadFile(c)
+	JsonBack(c, message, ret, data)
 }

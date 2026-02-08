@@ -7,6 +7,7 @@ import (
 	"kama_chat_server/internal/service/chat"
 	"kama_chat_server/internal/service/kafka"
 	myredis "kama_chat_server/internal/service/redis"
+	"kama_chat_server/pkg/minio"
 	"kama_chat_server/pkg/zlog"
 	"os"
 	"os/signal"
@@ -15,6 +16,7 @@ import (
 
 func main() {
 	conf := config.GetConfig()
+	minio.InitMinio()
 	host := conf.MainConfig.Host
 	port := conf.MainConfig.Port
 	kafkaConfig := conf.KafkaConfig
@@ -35,7 +37,26 @@ func main() {
 		// 	return
 		// }
 		// Ubuntu22.04云服务器部署
-		if err := https_server.GE.RunTLS(fmt.Sprintf("%s:%d", host, port), "/etc/ssl/certs/server.crt", "/etc/ssl/private/server.key"); err != nil {
+		// if err := https_server.GE.RunTLS(fmt.Sprintf("%s:%d", host, port), "/etc/ssl/certs/server.crt", "/etc/ssl/private/server.key"); err != nil {
+		// 	zlog.Fatal("server running fault")
+		// 	return
+		// }
+
+		// 启用 TLS (HTTPS)
+		// 使用项目根目录下生成的自签名证书
+		// zlog.Info("Starting server with TLS (HTTPS)...")
+		// if err := https_server.GE.RunTLS(fmt.Sprintf("%s:%d", host, port), "server.crt", "server.key"); err != nil {
+		// 	zlog.Error("Failed to start HTTPS server, falling back to HTTP: " + err.Error())
+		// 	// 如果证书加载失败，降级到 HTTP (可选)
+		// 	if err := https_server.GE.Run(fmt.Sprintf("%s:%d", host, port)); err != nil {
+		// 		zlog.Fatal("server running fault")
+		// 		return
+		// 	}
+		// }
+
+		// HTTP 运行 (回退)
+		zlog.Info("Starting server with HTTP...")
+		if err := https_server.GE.Run(fmt.Sprintf("%s:%d", host, port)); err != nil {
 			zlog.Fatal("server running fault")
 			return
 		}

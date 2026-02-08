@@ -1,6 +1,7 @@
 package respond
 
 type GetMessageListRespond struct {
+	Uuid       string `json:"uuid"` // Add UUID
 	SendId     string `json:"send_id"`
 	SendName   string `json:"send_name"`
 	SendAvatar string `json:"send_avatar"`
@@ -12,4 +13,5 @@ type GetMessageListRespond struct {
 	FileName   string `json:"file_name"`
 	FileSize   string `json:"file_size"`
 	CreatedAt  string `json:"created_at"` // 先用CreatedAt排序，后面考虑改成SentAt
+	IsRead     bool   `json:"is_read"`    // 是否已读
 }

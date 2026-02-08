@@ -3,11 +3,9 @@ package chat
 import (
 	"context"
 	"encoding/json"
-	"github.com/gin-gonic/gin"
-	"github.com/gorilla/websocket"
-	"github.com/segmentio/kafka-go"
 	"kama_chat_server/internal/config"
 	"kama_chat_server/internal/dao"
+	"kama_chat_server/internal/dto/internal_msg"
 	"kama_chat_server/internal/dto/request"
 	"kama_chat_server/internal/model"
 	myKafka "kama_chat_server/internal/service/kafka"
@@ -17,18 +15,17 @@ import (
 	"log"
 	"net/http"
 	"strconv"
-)
 
-type MessageBack struct {
-	Message []byte
-	Uuid    string
-}
+	"github.com/gin-gonic/gin"
+	"github.com/gorilla/websocket"
+	"github.com/segmentio/kafka-go"
+)
 
 type Client struct {
 	Conn     *websocket.Conn
 	Uuid     string
-	SendTo   chan []byte       // 给server端
-	SendBack chan *MessageBack // 给前端
+	SendTo   chan []byte                    // 给server端
+	SendBack chan *internal_msg.MessageBack // 给前端
 }
 
 var upgrader = websocket.Upgrader{
@@ -119,7 +116,7 @@ func NewClientInit(c *gin.Context, clientId string) {
 		Conn:     conn,
 		Uuid:     clientId,
 		SendTo:   make(chan []byte, constants.CHANNEL_SIZE),
-		SendBack: make(chan *MessageBack, constants.CHANNEL_SIZE),
+		SendBack: make(chan *internal_msg.MessageBack, constants.CHANNEL_SIZE),
 	}
 	if kafkaConfig.MessageMode == "channel" {
 		ChatServer.SendClientToLogin(client)

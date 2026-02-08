@@ -1,5 +1,5 @@
 [mainConfig]
-appName = "your app name"
+appName = "kamachat"
 host = "0.0.0.0"
 port = 8000
 
@@ -8,22 +8,14 @@ host = "127.0.0.1"
 port = 3306
 user = "root"
 password = "123456"
-databaseName = "your database name"
+databaseName = "kamachat"
 
 [redisConfig]
 host = "127.0.0.1"
-port = 6379
+port = 6380
 password = ""
 db = 0
 
-[authCodeConfig]
-accessKeyID = "your accessKeyID in alibaba cloud"
-accessKeySecret = "your accessKeySecret in alibaba cloud"
-signName = "阿里云短信测试"
-templateCode = "SMS_154950909"
-
-[logConfig]
-logPath = "your log path"
 
 [kafkaConfig]
 messageMode = "channel"# 消息模式 channel or kafka
@@ -37,3 +29,23 @@ timeout = 1 # 单位秒
 [staticSrcConfig]
 staticAvatarPath = "./static/avatars"
 staticFilePath = "./static/files"
+
+[minioConfig]
+endpoint = "127.0.0.1:9000"
+accessKeyID = "minioadmin"
+secretAccessKey = "minioadmin"
+useSSL = false
+bucketName = "kamachat"
+location = "us-east-1"
+
+
+[logConfig]
+logPath = "./test/zlog"
+
+
+
+[authCodeConfig]
+accessKeyID = "your accessKeyID in alibaba cloud"
+accessKeySecret = "your accessKeySecret in alibaba cloud"
+signName = "阿里云短信测试"
+templateCode = "SMS_154950909"

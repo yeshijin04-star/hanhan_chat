@@ -1,9 +1,11 @@
 package config
 
 import (
-	"github.com/BurntSushi/toml"
 	"log"
+	"os"
 	"time"
+
+	"github.com/BurntSushi/toml"
 )
 
 type MainConfig struct {
@@ -53,6 +55,15 @@ type StaticSrcConfig struct {
 	StaticFilePath   string `toml:"staticFilePath"`
 }
 
+type MinioConfig struct {
+	Endpoint        string `toml:"endpoint"`
+	AccessKeyID     string `toml:"accessKeyID"`
+	SecretAccessKey string `toml:"secretAccessKey"`
+	UseSSL          bool   `toml:"useSSL"`
+	BucketName      string `toml:"bucketName"`
+	Location        string `toml:"location"`
+}
+
 type Config struct {
 	MainConfig      `toml:"mainConfig"`
 	MysqlConfig     `toml:"mysqlConfig"`
@@ -61,18 +72,22 @@ type Config struct {
 	LogConfig       `toml:"logConfig"`
 	KafkaConfig     `toml:"kafkaConfig"`
 	StaticSrcConfig `toml:"staticSrcConfig"`
+	MinioConfig     `toml:"minioConfig"`
 }
 
 var config *Config
 
 func LoadConfig() error {
-	// 本地部署
-	// if _, err := toml.DecodeFile("F:\\go\\kama-chat-server\\configs\\config_local.toml", config); err != nil {
-	// 	log.Fatal(err.Error())
-	// 	return err
-	// }
-	// Ubuntu22.04云服务器部署
-	if _, err := toml.DecodeFile("/root/project/KamaChat/configs/config_local.toml", config); err != nil {
+	path := "configs/config.toml"
+	// 尝试向上查找配置文件
+	for i := 0; i < 5; i++ {
+		if _, err := os.Stat(path); err == nil {
+			break
+		}
+		path = "../" + path
+	}
+
+	if _, err := toml.DecodeFile(path, config); err != nil {
 		log.Fatal(err.Error())
 		return err
 	}
